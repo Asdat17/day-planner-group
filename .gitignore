@@ -1,0 +1,10 @@
+# Build output
+build/
+
+# Local CMake / IDE files
+CMakeUserPresets.json
+*.user
+.vscode/ipch/
+
+# Local data
+*.db
