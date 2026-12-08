@@ -8,5 +8,11 @@ target_link_libraries(test_event_repository PRIVATE
     dayplanner_core
     Qt6::Test
 )
-
 add_test(NAME event_repository COMMAND test_event_repository)
+
+qt_add_executable(test_auth_service test_auth_service.cpp)
+target_link_libraries(test_auth_service PRIVATE
+    dayplanner_core
+    Qt6::Test
+)
+add_test(NAME auth_service COMMAND test_auth_service)

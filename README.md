@@ -5,9 +5,14 @@ Qt 6 for the user interface and SQLite (through Qt SQL) for storing data
 locally. Users will be able to sign in, see their schedule on a calendar,
 add and edit events, and get reminders before events start.
 
-## Planned Features
+## Features
 
-- User login
+Done:
+
+- User accounts and sign in (passwords are stored as salted SHA-256 hashes)
+
+Planned:
+
 - Month calendar view
 - Create, edit, and delete events
 - Event reminders
@@ -55,6 +60,19 @@ The app stores its data in a SQLite file, `dayplanner.db`, in the user's
 app data folder (`%APPDATA%\CSC 470\Day Planner\`). It is created on the
 first run.
 
+## Signing In
+
+The app opens with a **Sign In** window.
+
+1. The first time, click **Create Account**, pick a username (3-20
+   letters, numbers, or `_`) and a password (at least 8 characters),
+   then click **Create Account**.
+2. Back in the Sign In window, your username is filled in. Type your
+   password and click **Sign In**.
+3. Use **File > Log Out** to go back to the Sign In window.
+
+Accounts are stored only in your local `dayplanner.db` file.
+
 ## Running the Tests
 
 The unit tests use Qt Test and are run by CTest.
@@ -78,7 +96,9 @@ csc - dayplanner/
     main.cpp           Program entry point
     MainWindow.*       Main window
     models/            Data classes: User, Event, Reminder
-    data/              Database code: DatabaseManager, EventRepository
+    data/              Database code: DatabaseManager, EventRepository, UserRepository
+    auth/              Sign in and accounts: AuthService, PasswordHasher
+    ui/                Dialogs: LoginDialog, RegisterDialog
   tests/               Unit tests (Qt Test)
   docs/                Project documents
 ```

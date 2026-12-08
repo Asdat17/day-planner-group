@@ -22,6 +22,12 @@ qt_add_library(dayplanner_core STATIC
     src/data/DatabaseManager.cpp
     src/data/EventRepository.h
     src/data/EventRepository.cpp
+    src/data/UserRepository.h
+    src/data/UserRepository.cpp
+    src/auth/PasswordHasher.h
+    src/auth/PasswordHasher.cpp
+    src/auth/AuthService.h
+    src/auth/AuthService.cpp
 )
 target_include_directories(dayplanner_core PUBLIC src)
 target_link_libraries(dayplanner_core PUBLIC
@@ -34,6 +40,10 @@ qt_add_executable(DayPlanner WIN32
     src/main.cpp
     src/MainWindow.h
     src/MainWindow.cpp
+    src/ui/LoginDialog.h
+    src/ui/LoginDialog.cpp
+    src/ui/RegisterDialog.h
+    src/ui/RegisterDialog.cpp
 )
 
 target_link_libraries(DayPlanner PRIVATE

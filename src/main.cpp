@@ -6,7 +6,10 @@
 #include <QMessageBox>
 
 #include "MainWindow.h"
+#include "auth/AuthService.h"
 #include "data/DatabaseManager.h"
+#include "data/UserRepository.h"
+#include "ui/LoginDialog.h"
 
 int main(int argc, char *argv[])
 {
@@ -15,7 +18,12 @@ int main(int argc, char *argv[])
     app.setApplicationVersion("0.1.0");
     app.setOrganizationName("CSC 470");
 
-    // Open (or create) the local database before showing the window.
+    // The sign-in window closes before the main window opens, so we
+    // don't want Qt to quit when "the last window" closes. The main
+    // window tells the app to quit instead (see MainWindow::closeEvent).
+    app.setQuitOnLastWindowClosed(false);
+
+    // Open (or create) the local database before showing anything.
     DatabaseManager database;
     if (!database.open(DatabaseManager::defaultDatabasePath())) {
         QMessageBox::critical(nullptr, "Day Planner",
@@ -23,8 +31,23 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    MainWindow window;
-    window.show();
+    UserRepository users(database.database());
+    AuthService auth(users);
 
-    return app.exec();
+    // Show the sign-in window, then the main window. If the user
+    // picks File > Log Out, go back to the sign-in window.
+    while (true) {
+        LoginDialog login(auth);
+        if (login.exec() != QDialog::Accepted) {
+            return 0; // closed the sign-in window
+        }
+
+        MainWindow window(login.user());
+        window.show();
+        app.exec(); // runs until the main window is closed
+
+        if (!window.loggedOut()) {
+            return 0; // closed the main window or chose Exit
+        }
+    }
 }
