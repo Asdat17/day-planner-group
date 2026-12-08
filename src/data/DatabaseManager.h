@@ -1,8 +1,8 @@
 // ------------------------------------------------------------
 // DatabaseManager.h
 // Opens the SQLite database and creates the tables the app
-// needs. Each DatabaseManager uses its own named connection,
-// so tests can open separate in-memory databases.
+// needs. The connection name lets the tests use their own
+// database without touching the app's.
 // ------------------------------------------------------------
 #ifndef DATABASEMANAGER_H
 #define DATABASEMANAGER_H
@@ -22,17 +22,18 @@ public:
     void close();
 
     bool isOpen() const;
-    QString lastError() const { return m_lastError; }
+    QString lastError() const;
     QSqlDatabase database() const;
 
-    // <AppData>/dayplanner.db. Creates the folder if it is missing.
+    // Returns <AppData>/dayplanner.db and creates the folder if needed.
     static QString defaultDatabasePath();
 
 private:
     bool createTables();
-    bool exec(const QString &sql);
+    bool runQuery(const QString &sql);
 
     QString m_connectionName;
+    QSqlDatabase m_db;
     QString m_lastError;
 };
 

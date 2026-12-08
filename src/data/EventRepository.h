@@ -6,16 +6,13 @@
 #ifndef EVENTREPOSITORY_H
 #define EVENTREPOSITORY_H
 
-#include <optional>
-
 #include <QDate>
 #include <QDateTime>
 #include <QList>
 #include <QSqlDatabase>
+#include <QSqlQuery>
 
 #include "models/Event.h"
-
-class QSqlQuery;
 
 class EventRepository
 {
@@ -25,18 +22,21 @@ public:
     // Inserts the event and stores the new id in event.
     bool addEvent(Event &event);
     bool updateEvent(const Event &event);
+
+    // Deletes the event and any reminders attached to it.
     bool removeEvent(int id);
 
-    std::optional<Event> findEvent(int id) const;
+    // Returns the event, or an Event with id -1 if it was not found.
+    Event findEvent(int id);
 
     // Events that start on the given day, sorted by start time.
-    QList<Event> eventsForDay(int userId, const QDate &day) const;
+    QList<Event> eventsForDay(int userId, const QDate &day);
 
-    // Events that start in [from, to), sorted by start time.
-    QList<Event> eventsInRange(int userId, const QDateTime &from, const QDateTime &to) const;
+    // Events that start between from and to, sorted by start time.
+    QList<Event> eventsInRange(int userId, const QDateTime &from, const QDateTime &to);
 
 private:
-    static Event eventFromQuery(const QSqlQuery &query);
+    Event readEvent(const QSqlQuery &query);
 
     QSqlDatabase m_db;
 };

@@ -19,15 +19,16 @@ private slots:
 
     void addSetsId();
     void findReturnsSameFields();
+    void findMissingEventReturnsEmpty();
     void updateChangesFields();
     void removeDeletesEvent();
+    void removeDeletesReminders();
     void eventsForDayFiltersAndSorts();
-    void deletingUserDeletesEvents();
 
 private:
-    int insertUser(const QString &username);
-    Event makeEvent(int userId, const QString &title,
-                    const QDateTime &start, const QDateTime &end) const;
+    int addUser(const QString &username);
+    int countReminders(int eventId);
+    Event makeEvent(int userId, const QString &title, QDateTime start, QDateTime end);
 
     DatabaseManager *m_dbManager = nullptr;
     int m_userId = -1;
@@ -38,8 +39,8 @@ private:
 void TestEventRepository::init()
 {
     m_dbManager = new DatabaseManager("test");
-    QVERIFY2(m_dbManager->open(":memory:"), qPrintable(m_dbManager->lastError()));
-    m_userId = insertUser("alice");
+    QVERIFY(m_dbManager->open(":memory:"));
+    m_userId = addUser("alice");
     QVERIFY(m_userId > 0);
 }
 
@@ -49,24 +50,31 @@ void TestEventRepository::cleanup()
     m_dbManager = nullptr;
 }
 
-int TestEventRepository::insertUser(const QString &username)
+int TestEventRepository::addUser(const QString &username)
 {
     QSqlQuery query(m_dbManager->database());
     query.prepare("INSERT INTO users (username, password_hash, salt, created_at) "
-                  "VALUES (?, ?, ?, ?)");
+                  "VALUES (?, 'hash', 'salt', '2026-12-07T00:00:00')");
     query.addBindValue(username);
-    query.addBindValue("hash");
-    query.addBindValue("salt");
-    query.addBindValue(QDateTime::currentDateTime().toString(Qt::ISODate));
-
     if (!query.exec()) {
         return -1;
     }
     return query.lastInsertId().toInt();
 }
 
+int TestEventRepository::countReminders(int eventId)
+{
+    QSqlQuery query(m_dbManager->database());
+    query.prepare("SELECT COUNT(*) FROM reminders WHERE event_id = ?");
+    query.addBindValue(eventId);
+    if (query.exec() && query.next()) {
+        return query.value(0).toInt();
+    }
+    return -1;
+}
+
 Event TestEventRepository::makeEvent(int userId, const QString &title,
-                                     const QDateTime &start, const QDateTime &end) const
+                                     QDateTime start, QDateTime end)
 {
     return Event(-1, userId, title, "Description", "Room 101", "Class", start, end);
 }
@@ -93,18 +101,22 @@ void TestEventRepository::findReturnsSameFields()
                             QDateTime(QDate(2026, 12, 7), QTime(10, 30)));
     QVERIFY(repo.addEvent(event));
 
-    std::optional<Event> found = repo.findEvent(event.id());
-    QVERIFY(found.has_value());
-    QCOMPARE(found->id(), event.id());
-    QCOMPARE(found->userId(), m_userId);
-    QCOMPARE(found->title(), QString("Lecture"));
-    QCOMPARE(found->description(), QString("Description"));
-    QCOMPARE(found->location(), QString("Room 101"));
-    QCOMPARE(found->category(), QString("Class"));
-    QCOMPARE(found->start(), event.start());
-    QCOMPARE(found->end(), event.end());
+    Event found = repo.findEvent(event.id());
+    QCOMPARE(found.id(), event.id());
+    QCOMPARE(found.userId(), m_userId);
+    QCOMPARE(found.title(), QString("Lecture"));
+    QCOMPARE(found.description(), QString("Description"));
+    QCOMPARE(found.location(), QString("Room 101"));
+    QCOMPARE(found.category(), QString("Class"));
+    QCOMPARE(found.start(), event.start());
+    QCOMPARE(found.end(), event.end());
+}
 
-    QVERIFY(!repo.findEvent(9999).has_value());
+void TestEventRepository::findMissingEventReturnsEmpty()
+{
+    EventRepository repo(m_dbManager->database());
+    Event found = repo.findEvent(9999);
+    QCOMPARE(found.id(), -1);
 }
 
 void TestEventRepository::updateChangesFields()
@@ -121,12 +133,11 @@ void TestEventRepository::updateChangesFields()
     event.setEnd(QDateTime(QDate(2026, 12, 8), QTime(15, 0)));
     QVERIFY(repo.updateEvent(event));
 
-    std::optional<Event> found = repo.findEvent(event.id());
-    QVERIFY(found.has_value());
-    QCOMPARE(found->title(), QString("Lab"));
-    QCOMPARE(found->location(), QString("Room 202"));
-    QCOMPARE(found->start(), event.start());
-    QCOMPARE(found->end(), event.end());
+    Event found = repo.findEvent(event.id());
+    QCOMPARE(found.title(), QString("Lab"));
+    QCOMPARE(found.location(), QString("Room 202"));
+    QCOMPARE(found.start(), event.start());
+    QCOMPARE(found.end(), event.end());
 }
 
 void TestEventRepository::removeDeletesEvent()
@@ -138,37 +149,13 @@ void TestEventRepository::removeDeletesEvent()
     QVERIFY(repo.addEvent(event));
 
     QVERIFY(repo.removeEvent(event.id()));
-    QVERIFY(!repo.findEvent(event.id()).has_value());
-    QVERIFY(!repo.removeEvent(event.id())); // already gone
+    QCOMPARE(repo.findEvent(event.id()).id(), -1);
+
+    // Removing it a second time should fail because it is gone.
+    QVERIFY(!repo.removeEvent(event.id()));
 }
 
-void TestEventRepository::eventsForDayFiltersAndSorts()
-{
-    EventRepository repo(m_dbManager->database());
-    const QDate day(2026, 12, 7);
-    const int otherUser = insertUser("bob");
-
-    // Added out of order on purpose.
-    Event late = makeEvent(m_userId, "Late", QDateTime(day, QTime(15, 0)),
-                           QDateTime(day, QTime(16, 0)));
-    Event early = makeEvent(m_userId, "Early", QDateTime(day, QTime(8, 0)),
-                            QDateTime(day, QTime(9, 0)));
-    Event nextDay = makeEvent(m_userId, "Next day", QDateTime(day.addDays(1), QTime(0, 0)),
-                              QDateTime(day.addDays(1), QTime(1, 0)));
-    Event otherUsers = makeEvent(otherUser, "Bob's event", QDateTime(day, QTime(10, 0)),
-                                 QDateTime(day, QTime(11, 0)));
-    QVERIFY(repo.addEvent(late));
-    QVERIFY(repo.addEvent(early));
-    QVERIFY(repo.addEvent(nextDay));
-    QVERIFY(repo.addEvent(otherUsers));
-
-    QList<Event> events = repo.eventsForDay(m_userId, day);
-    QCOMPARE(events.size(), 2);
-    QCOMPARE(events.at(0).title(), QString("Early"));
-    QCOMPARE(events.at(1).title(), QString("Late"));
-}
-
-void TestEventRepository::deletingUserDeletesEvents()
+void TestEventRepository::removeDeletesReminders()
 {
     EventRepository repo(m_dbManager->database());
     Event event = makeEvent(m_userId, "Lecture",
@@ -177,12 +164,39 @@ void TestEventRepository::deletingUserDeletesEvents()
     QVERIFY(repo.addEvent(event));
 
     QSqlQuery query(m_dbManager->database());
-    query.prepare("DELETE FROM users WHERE id = ?");
-    query.addBindValue(m_userId);
+    query.prepare("INSERT INTO reminders (event_id, minutes_before) VALUES (?, 15)");
+    query.addBindValue(event.id());
     QVERIFY(query.exec());
+    QCOMPARE(countReminders(event.id()), 1);
 
-    // Only passes if foreign keys are switched on.
-    QVERIFY(!repo.findEvent(event.id()).has_value());
+    QVERIFY(repo.removeEvent(event.id()));
+    QCOMPARE(countReminders(event.id()), 0);
+}
+
+void TestEventRepository::eventsForDayFiltersAndSorts()
+{
+    EventRepository repo(m_dbManager->database());
+    QDate day(2026, 12, 7);
+    int otherUser = addUser("bob");
+
+    // Added out of order on purpose to check the sorting.
+    Event late = makeEvent(m_userId, "Late", QDateTime(day, QTime(15, 0)),
+                           QDateTime(day, QTime(16, 0)));
+    Event early = makeEvent(m_userId, "Early", QDateTime(day, QTime(8, 0)),
+                            QDateTime(day, QTime(9, 0)));
+    Event nextDay = makeEvent(m_userId, "Next day", QDateTime(day.addDays(1), QTime(0, 0)),
+                              QDateTime(day.addDays(1), QTime(1, 0)));
+    Event bobsEvent = makeEvent(otherUser, "Bob's event", QDateTime(day, QTime(10, 0)),
+                                QDateTime(day, QTime(11, 0)));
+    QVERIFY(repo.addEvent(late));
+    QVERIFY(repo.addEvent(early));
+    QVERIFY(repo.addEvent(nextDay));
+    QVERIFY(repo.addEvent(bobsEvent));
+
+    QList<Event> events = repo.eventsForDay(m_userId, day);
+    QCOMPARE(events.size(), 2);
+    QCOMPARE(events[0].title(), QString("Early"));
+    QCOMPARE(events[1].title(), QString("Late"));
 }
 
 QTEST_GUILESS_MAIN(TestEventRepository)

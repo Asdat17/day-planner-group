@@ -18,7 +18,7 @@ add and edit events, and get reminders before events start.
 
 - Qt 6.8.3 (MinGW 64-bit), installed at `C:\Qt\6.8.3\mingw_64`
 - MinGW 13.1 (comes with Qt, `C:\Qt\Tools\mingw1310_64`)
-- CMake 3.22 or newer (comes with Qt, `C:\Qt\Tools\CMake_64`)
+- CMake 3.21 or newer (comes with Qt, `C:\Qt\Tools\CMake_64`)
 - Ninja (comes with Qt, `C:\Qt\Tools\Ninja`)
 - VS Code with the C/C++ and CMake Tools extensions
 

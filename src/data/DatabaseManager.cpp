@@ -10,8 +10,8 @@
 #include <QStandardPaths>
 
 DatabaseManager::DatabaseManager(const QString &connectionName)
-    : m_connectionName(connectionName)
 {
+    m_connectionName = connectionName;
 }
 
 DatabaseManager::~DatabaseManager()
@@ -21,19 +21,19 @@ DatabaseManager::~DatabaseManager()
 
 bool DatabaseManager::open(const QString &path)
 {
-    close();
-
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE", m_connectionName);
-    db.setDatabaseName(path);
-
-    if (!db.open()) {
-        m_lastError = db.lastError().text();
-        return false;
+    // Reuse the connection if it was already created, otherwise
+    // Qt warns about a duplicate connection name.
+    if (QSqlDatabase::contains(m_connectionName)) {
+        m_db = QSqlDatabase::database(m_connectionName, false);
+        m_db.close();
+    } else {
+        m_db = QSqlDatabase::addDatabase("QSQLITE", m_connectionName);
     }
 
-    // SQLite leaves foreign keys off unless asked, and we rely on
-    // them to delete a user's events when the user is deleted.
-    if (!exec("PRAGMA foreign_keys = ON")) {
+    m_db.setDatabaseName(path);
+
+    if (!m_db.open()) {
+        m_lastError = m_db.lastError().text();
         return false;
     }
 
@@ -42,42 +42,36 @@ bool DatabaseManager::open(const QString &path)
 
 void DatabaseManager::close()
 {
-    if (!QSqlDatabase::contains(m_connectionName)) {
-        return;
+    if (m_db.isOpen()) {
+        m_db.close();
     }
-
-    // The QSqlDatabase handle must be released before the
-    // connection can be removed, hence the inner scope.
-    {
-        QSqlDatabase db = QSqlDatabase::database(m_connectionName, false);
-        if (db.isOpen()) {
-            db.close();
-        }
-    }
-    QSqlDatabase::removeDatabase(m_connectionName);
 }
 
 bool DatabaseManager::isOpen() const
 {
-    return QSqlDatabase::contains(m_connectionName)
-           && QSqlDatabase::database(m_connectionName, false).isOpen();
+    return m_db.isOpen();
+}
+
+QString DatabaseManager::lastError() const
+{
+    return m_lastError;
 }
 
 QSqlDatabase DatabaseManager::database() const
 {
-    return QSqlDatabase::database(m_connectionName, false);
+    return m_db;
 }
 
 QString DatabaseManager::defaultDatabasePath()
 {
-    const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QString folder = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(folder);
     return folder + "/dayplanner.db";
 }
 
 bool DatabaseManager::createTables()
 {
-    const QString usersTable =
+    QString usersTable =
         "CREATE TABLE IF NOT EXISTS users ("
         "  id            INTEGER PRIMARY KEY AUTOINCREMENT,"
         "  username      TEXT UNIQUE NOT NULL,"
@@ -86,10 +80,10 @@ bool DatabaseManager::createTables()
         "  created_at    TEXT NOT NULL"
         ")";
 
-    const QString eventsTable =
+    QString eventsTable =
         "CREATE TABLE IF NOT EXISTS events ("
         "  id          INTEGER PRIMARY KEY AUTOINCREMENT,"
-        "  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,"
+        "  user_id     INTEGER NOT NULL,"
         "  title       TEXT NOT NULL,"
         "  description TEXT,"
         "  location    TEXT,"
@@ -98,20 +92,29 @@ bool DatabaseManager::createTables()
         "  end_time    TEXT NOT NULL"
         ")";
 
-    const QString remindersTable =
+    QString remindersTable =
         "CREATE TABLE IF NOT EXISTS reminders ("
         "  id             INTEGER PRIMARY KEY AUTOINCREMENT,"
-        "  event_id       INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,"
+        "  event_id       INTEGER NOT NULL,"
         "  minutes_before INTEGER NOT NULL,"
         "  dismissed      INTEGER NOT NULL DEFAULT 0"
         ")";
 
-    return exec(usersTable) && exec(eventsTable) && exec(remindersTable);
+    if (!runQuery(usersTable)) {
+        return false;
+    }
+    if (!runQuery(eventsTable)) {
+        return false;
+    }
+    if (!runQuery(remindersTable)) {
+        return false;
+    }
+    return true;
 }
 
-bool DatabaseManager::exec(const QString &sql)
+bool DatabaseManager::runQuery(const QString &sql)
 {
-    QSqlQuery query(database());
+    QSqlQuery query(m_db);
     if (!query.exec(sql)) {
         m_lastError = query.lastError().text();
         return false;

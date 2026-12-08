@@ -2,7 +2,7 @@
 # Day Planner - CSC 470
 # Top-level build file. Builds the desktop app with Qt 6.
 # ------------------------------------------------------------
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.21)
 
 project(DayPlanner VERSION 0.1.0 LANGUAGES CXX)
 
