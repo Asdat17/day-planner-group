@@ -71,6 +71,8 @@ target_link_libraries(DayPlanner PRIVATE
     Qt6::Widgets
 )
 
-# Unit tests
+# Unit tests (only built once the tests folder has its CMakeLists.txt)
 enable_testing()
-add_subdirectory(tests)
+if(EXISTS "${CMAKE_SOURCE_DIR}/tests/CMakeLists.txt")
+    add_subdirectory(tests)
+endif()
