@@ -2,23 +2,22 @@
 
 A desktop day planner built for CSC 470. The app is written in C++17 with
 Qt 6 for the user interface and SQLite (through Qt SQL) for storing data
-locally. Users will be able to sign in, see their schedule on a calendar,
-add and edit events, and get reminders before events start.
+locally. Users can sign in, see their schedule on a calendar, add and
+edit events, and get reminders before events start.
 
 ## Features
 
-Done:
-
 - User accounts and sign in (passwords are stored as salted SHA-256 hashes)
-- Month calendar (weeks start on Monday) with days that have items in bold
+- Month calendar with days that have items in bold
 - Day list: add, edit, and delete tasks and events, mark them done, and see
   overdue items in red
-
-Planned:
-
-- Event reminders
-- Week view
-- Reports (e.g. summary of events over a period)
+- Categories for items
+- Week view: seven columns, one per day, with each day's items in order
+- Reminders: a tray notification and a pop-up when an item's reminder is due
+- Reports: totals for a date range (per category, per week, per type, and
+  the busiest day), with an option to save them as a CSV file
+- Settings: default reminder time and first day of the week, kept between
+  runs
 
 ## Requirements
 
@@ -110,10 +109,14 @@ csc - dayplanner/
     main.cpp           Program entry point
     MainWindow.*       Main window
     models/            Data classes: User, Event, Reminder
-    data/              Database code: DatabaseManager, EventRepository, UserRepository
+    data/              Database code: DatabaseManager, EventRepository,
+                       UserRepository, ReminderRepository
     auth/              Sign in and accounts: AuthService, PasswordHasher
+    reports/           Report numbers: ReportBuilder
+    settings/          Saved preferences: AppSettings
     ui/                Dialogs and widgets: LoginDialog, RegisterDialog,
-                       ItemDialog, DayListWidget
+                       ItemDialog, ItemEditor, DayListWidget, WeekViewWidget,
+                       ReminderNotifier, ReportsWindow, SettingsDialog
   tests/               Unit tests (Qt Test)
   docs/                Project documents
 ```
