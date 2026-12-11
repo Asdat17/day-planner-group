@@ -20,6 +20,28 @@ int main(int argc, char *argv[])
     app.setApplicationVersion("0.1.0");
     app.setOrganizationName("CSC 470");
 
+    // Fusion is Qt's built-in flat style. It looks the same on every system.
+    app.setStyle("Fusion");
+
+    // One stylesheet for the whole app, so every window looks the same.
+    // Labels named "titleLabel" or "errorLabel" get their own look.
+    // The black text and white boxes keep it readable in dark mode.
+    QString style =
+        "QWidget { font-family: Segoe UI; font-size: 10pt; color: black; }"
+        "QMainWindow, QDialog, QMenuBar { background: whitesmoke; }"
+        "QMenu { background: white; }"
+        "QPushButton { background: white; border: 1px solid lightgray;"
+        "              border-radius: 5px; padding: 6px 14px; }"
+        "QLineEdit, QTextEdit, QListWidget, QComboBox, QDateEdit, QTimeEdit {"
+        "    background: white; border: 1px solid lightgray; padding: 3px; }"
+        "QCalendarWidget QAbstractItemView { background: white;"
+        "    alternate-background-color: gainsboro;"
+        "    selection-background-color: steelblue; selection-color: white; }"
+        "QCalendarWidget QWidget#qt_calendar_navigationbar { background: steelblue; }"
+        "QLabel#titleLabel { font-size: 14pt; font-weight: bold; }"
+        "QLabel#errorLabel { color: red; }";
+    app.setStyleSheet(style);
+
     // The sign-in window closes before the main window opens, so we
     // don't want Qt to quit when "the last window" closes. The main
     // window tells the app to quit instead (see MainWindow::closeEvent).

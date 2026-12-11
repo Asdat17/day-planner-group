@@ -108,7 +108,7 @@ void ItemDialog::buildForm()
     form->addRow("Notes:", m_notesEdit);
 
     m_errorLabel = new QLabel(this);
-    m_errorLabel->setStyleSheet("color: red;");
+    m_errorLabel->setObjectName("errorLabel");
     m_errorLabel->setWordWrap(true);
 
     QPushButton *saveButton = new QPushButton("Save", this);
@@ -120,7 +120,11 @@ void ItemDialog::buildForm()
     buttons->addWidget(cancelButton);
     buttons->addWidget(saveButton);
 
+    setMinimumWidth(380);
+
     QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(20, 20, 20, 20);
+    layout->setSpacing(12);
     layout->addLayout(form);
     layout->addWidget(m_errorLabel);
     layout->addLayout(buttons);

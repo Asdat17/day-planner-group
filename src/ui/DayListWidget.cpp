@@ -16,10 +16,7 @@ DayListWidget::DayListWidget(EventRepository &events, ItemEditor &editor, int us
     : QWidget(parent), m_events(events), m_editor(editor), m_userId(userId)
 {
     m_dateLabel = new QLabel(this);
-    QFont font = m_dateLabel->font();
-    font.setPointSize(font.pointSize() + 3);
-    font.setBold(true);
-    m_dateLabel->setFont(font);
+    m_dateLabel->setObjectName("titleLabel"); // big and bold, see main.cpp
 
     m_list = new QListWidget(this);
 
@@ -34,6 +31,8 @@ DayListWidget::DayListWidget(EventRepository &events, ItemEditor &editor, int us
     buttons->addStretch();
 
     QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(10);
     layout->addWidget(m_dateLabel);
     layout->addWidget(m_list);
     layout->addLayout(buttons);
@@ -96,7 +95,7 @@ void DayListWidget::showItem(QListWidgetItem *item, const Event &event)
         text += "  (Overdue)";
         item->setForeground(Qt::red);
     } else {
-        item->setForeground(m_list->palette().text());
+        item->setForeground(Qt::black);
     }
     item->setText(text);
 

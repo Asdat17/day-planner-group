@@ -50,6 +50,8 @@ MainWindow::MainWindow(const User &user, EventRepository &events,
     // Page 0: month calendar and day list.
     QWidget *monthPage = new QWidget(this);
     QHBoxLayout *monthLayout = new QHBoxLayout(monthPage);
+    monthLayout->setContentsMargins(12, 12, 12, 12);
+    monthLayout->setSpacing(16);
     monthLayout->addLayout(leftSide);
     monthLayout->addWidget(m_dayList, 1);
 
@@ -108,6 +110,13 @@ void MainWindow::markBusyDays()
     for (const QDate &date : dates) {
         m_calendar->setDateTextFormat(date, busy);
     }
+
+    // Today stands out in the accent color (bold too if it has items).
+    QDate today = QDate::currentDate();
+    QTextCharFormat todayFormat = m_calendar->dateTextFormat(today);
+    todayFormat.setBackground(QColor("steelblue"));
+    todayFormat.setForeground(Qt::white);
+    m_calendar->setDateTextFormat(today, todayFormat);
 }
 
 void MainWindow::refreshAll()

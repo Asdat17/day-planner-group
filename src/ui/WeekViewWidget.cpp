@@ -19,10 +19,7 @@ WeekViewWidget::WeekViewWidget(EventRepository &events, ItemEditor &editor, int 
 {
     // Top row: week title and the buttons to move between weeks.
     m_titleLabel = new QLabel(this);
-    QFont font = m_titleLabel->font();
-    font.setPointSize(font.pointSize() + 3);
-    font.setBold(true);
-    m_titleLabel->setFont(font);
+    m_titleLabel->setObjectName("titleLabel"); // big and bold, see main.cpp
 
     QPushButton *previousButton = new QPushButton("< Prev", this);
     QPushButton *thisWeekButton = new QPushButton("This Week", this);
@@ -57,6 +54,8 @@ WeekViewWidget::WeekViewWidget(EventRepository &events, ItemEditor &editor, int 
     QLabel *hint = new QLabel("Double-click an item to edit it.", this);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(12, 12, 12, 12);
+    layout->setSpacing(10);
     layout->addLayout(topRow);
     layout->addLayout(days, 1);
     layout->addWidget(hint);

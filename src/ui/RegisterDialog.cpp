@@ -15,6 +15,10 @@ RegisterDialog::RegisterDialog(AuthService &auth, QWidget *parent)
     : QDialog(parent), m_auth(auth)
 {
     setWindowTitle("Create Account");
+    setMinimumWidth(360);
+
+    QLabel *title = new QLabel("Create an account", this);
+    title->setObjectName("titleLabel");
 
     m_usernameEdit = new QLineEdit(this);
     m_passwordEdit = new QLineEdit(this);
@@ -28,7 +32,7 @@ RegisterDialog::RegisterDialog(AuthService &auth, QWidget *parent)
     form->addRow("Confirm password:", m_confirmEdit);
 
     m_errorLabel = new QLabel(this);
-    m_errorLabel->setStyleSheet("color: red;");
+    m_errorLabel->setObjectName("errorLabel");
     m_errorLabel->setWordWrap(true);
 
     QPushButton *createButton = new QPushButton("Create Account", this);
@@ -41,6 +45,9 @@ RegisterDialog::RegisterDialog(AuthService &auth, QWidget *parent)
     buttons->addWidget(createButton);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(20, 20, 20, 20);
+    layout->setSpacing(12);
+    layout->addWidget(title);
     layout->addLayout(form);
     layout->addWidget(m_errorLabel);
     layout->addLayout(buttons);

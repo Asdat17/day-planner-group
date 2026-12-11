@@ -17,6 +17,10 @@ LoginDialog::LoginDialog(AuthService &auth, QWidget *parent)
     : QDialog(parent), m_auth(auth)
 {
     setWindowTitle("Day Planner - Sign In");
+    setMinimumWidth(340);
+
+    QLabel *title = new QLabel("Sign in to Day Planner", this);
+    title->setObjectName("titleLabel");
 
     m_usernameEdit = new QLineEdit(this);
     m_passwordEdit = new QLineEdit(this);
@@ -27,7 +31,7 @@ LoginDialog::LoginDialog(AuthService &auth, QWidget *parent)
     form->addRow("Password:", m_passwordEdit);
 
     m_errorLabel = new QLabel(this);
-    m_errorLabel->setStyleSheet("color: red;");
+    m_errorLabel->setObjectName("errorLabel");
     m_errorLabel->setWordWrap(true);
 
     QPushButton *signInButton = new QPushButton("Sign In", this);
@@ -40,6 +44,9 @@ LoginDialog::LoginDialog(AuthService &auth, QWidget *parent)
     buttons->addWidget(signInButton);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(20, 20, 20, 20);
+    layout->setSpacing(12);
+    layout->addWidget(title);
     layout->addLayout(form);
     layout->addWidget(m_errorLabel);
     layout->addLayout(buttons);
