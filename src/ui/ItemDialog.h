@@ -32,6 +32,11 @@ public:
     // user id of the item that was passed in for editing.
     Event event() const;
 
+    // Minutes before the start for the reminder, or
+    // AppSettings::NoReminder for none.
+    int reminderMinutes() const;
+    void setReminderMinutes(int minutes);
+
 private slots:
     void save();
 
@@ -42,10 +47,12 @@ private:
 
     QLineEdit *m_titleEdit;
     QComboBox *m_typeBox;
+    QComboBox *m_categoryBox;
     QDateEdit *m_dateEdit;
     QTimeEdit *m_startEdit;
     QTimeEdit *m_endEdit;
     QComboBox *m_priorityBox;
+    QComboBox *m_reminderBox;
     QLineEdit *m_locationEdit;
     QTextEdit *m_notesEdit;
     QLabel *m_errorLabel;

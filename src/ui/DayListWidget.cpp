@@ -11,10 +11,9 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-#include "ItemDialog.h"
-
-DayListWidget::DayListWidget(EventRepository &events, int userId, QWidget *parent)
-    : QWidget(parent), m_events(events), m_userId(userId)
+DayListWidget::DayListWidget(EventRepository &events, ItemEditor &editor, int userId,
+                             QWidget *parent)
+    : QWidget(parent), m_events(events), m_editor(editor), m_userId(userId)
 {
     m_dateLabel = new QLabel(this);
     QFont font = m_dateLabel->font();
@@ -125,68 +124,26 @@ int DayListWidget::selectedItemId()
 
 void DayListWidget::addItem()
 {
-    ItemDialog dialog(m_date, this);
-    if (dialog.exec() != QDialog::Accepted) {
-        return;
+    if (m_editor.addItem(this, m_date)) {
+        reload();
+        emit itemsChanged();
     }
-
-    Event event = dialog.event();
-    event.setUserId(m_userId);
-    if (!m_events.addEvent(event)) {
-        QMessageBox::warning(this, "Day Planner", "Could not save the item.");
-        return;
-    }
-
-    reload();
-    emit itemsChanged();
 }
 
 void DayListWidget::editItem()
 {
-    int id = selectedItemId();
-    if (id == -1) {
-        QMessageBox::information(this, "Day Planner", "Select an item to edit first.");
-        return;
+    if (m_editor.editItem(this, selectedItemId())) {
+        reload();
+        emit itemsChanged();
     }
-
-    Event event = m_events.findEvent(id);
-    ItemDialog dialog(event, this);
-    if (dialog.exec() != QDialog::Accepted) {
-        return;
-    }
-
-    if (!m_events.updateEvent(dialog.event())) {
-        QMessageBox::warning(this, "Day Planner", "Could not save the changes.");
-        return;
-    }
-
-    reload();
-    emit itemsChanged();
 }
 
 void DayListWidget::deleteItem()
 {
-    int id = selectedItemId();
-    if (id == -1) {
-        QMessageBox::information(this, "Day Planner", "Select an item to delete first.");
-        return;
+    if (m_editor.deleteItem(this, selectedItemId())) {
+        reload();
+        emit itemsChanged();
     }
-
-    // FR-6: confirm before removing an item.
-    Event event = m_events.findEvent(id);
-    QMessageBox::StandardButton answer = QMessageBox::question(
-        this, "Delete Item", "Delete \"" + event.title() + "\"?");
-    if (answer != QMessageBox::Yes) {
-        return;
-    }
-
-    if (!m_events.removeEvent(id)) {
-        QMessageBox::warning(this, "Day Planner", "Could not delete the item.");
-        return;
-    }
-
-    reload();
-    emit itemsChanged();
 }
 
 void DayListWidget::itemChecked(QListWidgetItem *item)

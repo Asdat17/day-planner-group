@@ -24,6 +24,12 @@ qt_add_library(dayplanner_core STATIC
     src/data/EventRepository.cpp
     src/data/UserRepository.h
     src/data/UserRepository.cpp
+    src/data/ReminderRepository.h
+    src/data/ReminderRepository.cpp
+    src/settings/AppSettings.h
+    src/settings/AppSettings.cpp
+    src/reports/ReportBuilder.h
+    src/reports/ReportBuilder.cpp
     src/auth/PasswordHasher.h
     src/auth/PasswordHasher.cpp
     src/auth/AuthService.h
@@ -48,6 +54,16 @@ qt_add_executable(DayPlanner WIN32
     src/ui/ItemDialog.cpp
     src/ui/DayListWidget.h
     src/ui/DayListWidget.cpp
+    src/ui/ItemEditor.h
+    src/ui/ItemEditor.cpp
+    src/ui/WeekViewWidget.h
+    src/ui/WeekViewWidget.cpp
+    src/ui/ReminderNotifier.h
+    src/ui/ReminderNotifier.cpp
+    src/ui/ReportsWindow.h
+    src/ui/ReportsWindow.cpp
+    src/ui/SettingsDialog.h
+    src/ui/SettingsDialog.cpp
 )
 
 target_link_libraries(DayPlanner PRIVATE

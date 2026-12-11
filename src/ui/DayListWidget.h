@@ -10,6 +10,7 @@
 #include <QWidget>
 
 #include "data/EventRepository.h"
+#include "ItemEditor.h"
 
 class QLabel;
 class QListWidget;
@@ -20,10 +21,14 @@ class DayListWidget : public QWidget
     Q_OBJECT
 
 public:
-    DayListWidget(EventRepository &events, int userId, QWidget *parent = nullptr);
+    DayListWidget(EventRepository &events, ItemEditor &editor, int userId,
+                  QWidget *parent = nullptr);
 
     // Shows the items for this day.
     void setDate(const QDate &date);
+
+    // Loads the day's items again, e.g. after a change in the week view.
+    void reload();
 
 signals:
     // Sent after an item is added, edited, or deleted, so the
@@ -37,11 +42,11 @@ private slots:
     void itemChecked(QListWidgetItem *item);
 
 private:
-    void reload();
     void showItem(QListWidgetItem *item, const Event &event);
     int selectedItemId();
 
     EventRepository &m_events;
+    ItemEditor &m_editor;
     int m_userId;
     QDate m_date;
 

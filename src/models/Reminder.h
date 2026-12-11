@@ -6,6 +6,8 @@
 #ifndef REMINDER_H
 #define REMINDER_H
 
+#include <QDateTime>
+
 class Reminder
 {
 public:
@@ -27,6 +29,19 @@ public:
 
     bool isDismissed() const { return m_dismissed; }
     void setDismissed(bool dismissed) { m_dismissed = dismissed; }
+
+    // True when the pop-up should show: not dismissed yet, we have
+    // reached "minutes before" the start, and the event hasn't ended.
+    // A reminder missed while the app was closed still shows if the
+    // event is still going.
+    bool isDue(const QDateTime &start, const QDateTime &end, const QDateTime &now) const
+    {
+        if (m_dismissed) {
+            return false;
+        }
+        QDateTime remindAt = start.addSecs(-m_minutesBefore * 60);
+        return now >= remindAt && now < end;
+    }
 
 private:
     int m_id = -1;

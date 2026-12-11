@@ -23,3 +23,17 @@ target_link_libraries(test_event PRIVATE
     Qt6::Test
 )
 add_test(NAME event COMMAND test_event)
+
+qt_add_executable(test_reminder test_reminder.cpp)
+target_link_libraries(test_reminder PRIVATE
+    dayplanner_core
+    Qt6::Test
+)
+add_test(NAME reminder COMMAND test_reminder)
+
+qt_add_executable(test_report test_report.cpp)
+target_link_libraries(test_report PRIVATE
+    dayplanner_core
+    Qt6::Test
+)
+add_test(NAME report COMMAND test_report)
