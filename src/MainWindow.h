@@ -8,14 +8,18 @@
 
 #include <QMainWindow>
 
+#include "data/EventRepository.h"
 #include "models/User.h"
+
+class QCalendarWidget;
+class DayListWidget;
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    explicit MainWindow(const User &user, QWidget *parent = nullptr);
+    MainWindow(const User &user, EventRepository &events, QWidget *parent = nullptr);
 
     // True if the window was closed with File > Log Out.
     bool loggedOut() const;
@@ -24,6 +28,9 @@ protected:
     void closeEvent(QCloseEvent *event) override;
 
 private slots:
+    void dateSelected();
+    void goToToday();
+    void markBusyDays();
     void logOut();
     void showAbout();
 
@@ -31,7 +38,11 @@ private:
     void createMenus();
 
     User m_user;
+    EventRepository &m_events;
     bool m_loggedOut = false;
+
+    QCalendarWidget *m_calendar;
+    DayListWidget *m_dayList;
 };
 
 #endif // MAINWINDOW_H

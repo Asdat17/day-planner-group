@@ -44,6 +44,10 @@ qt_add_executable(DayPlanner WIN32
     src/ui/LoginDialog.cpp
     src/ui/RegisterDialog.h
     src/ui/RegisterDialog.cpp
+    src/ui/ItemDialog.h
+    src/ui/ItemDialog.cpp
+    src/ui/DayListWidget.h
+    src/ui/DayListWidget.cpp
 )
 
 target_link_libraries(DayPlanner PRIVATE

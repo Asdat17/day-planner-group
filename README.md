@@ -10,11 +10,12 @@ add and edit events, and get reminders before events start.
 Done:
 
 - User accounts and sign in (passwords are stored as salted SHA-256 hashes)
+- Month calendar (weeks start on Monday) with days that have items in bold
+- Day list: add, edit, and delete tasks and events, mark them done, and see
+  overdue items in red
 
 Planned:
 
-- Month calendar view
-- Create, edit, and delete events
 - Event reminders
 - Week view
 - Reports (e.g. summary of events over a period)
@@ -73,6 +74,19 @@ The app opens with a **Sign In** window.
 
 Accounts are stored only in your local `dayplanner.db` file.
 
+## Using the Planner
+
+- Click a day on the calendar to see its items on the right, sorted by time.
+  **Today** jumps back to the current date.
+- **Add** opens a form for a new item: title, type (Task or Event), date,
+  start and end time, priority, location, and notes. The title is required
+  and the end time must be after the start time.
+- **Edit** (or double-click) changes the selected item. **Delete** asks for
+  confirmation first.
+- Tick the checkbox to mark an item done. Items that are past their end time
+  and not done are shown in red with "(Overdue)".
+- Days that have items are shown in bold on the calendar.
+
 ## Running the Tests
 
 The unit tests use Qt Test and are run by CTest.
@@ -98,7 +112,8 @@ csc - dayplanner/
     models/            Data classes: User, Event, Reminder
     data/              Database code: DatabaseManager, EventRepository, UserRepository
     auth/              Sign in and accounts: AuthService, PasswordHasher
-    ui/                Dialogs: LoginDialog, RegisterDialog
+    ui/                Dialogs and widgets: LoginDialog, RegisterDialog,
+                       ItemDialog, DayListWidget
   tests/               Unit tests (Qt Test)
   docs/                Project documents
 ```

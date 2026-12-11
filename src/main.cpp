@@ -8,6 +8,7 @@
 #include "MainWindow.h"
 #include "auth/AuthService.h"
 #include "data/DatabaseManager.h"
+#include "data/EventRepository.h"
 #include "data/UserRepository.h"
 #include "ui/LoginDialog.h"
 
@@ -33,6 +34,7 @@ int main(int argc, char *argv[])
 
     UserRepository users(database.database());
     AuthService auth(users);
+    EventRepository events(database.database());
 
     // Show the sign-in window, then the main window. If the user
     // picks File > Log Out, go back to the sign-in window.
@@ -42,7 +44,7 @@ int main(int argc, char *argv[])
             return 0; // closed the sign-in window
         }
 
-        MainWindow window(login.user());
+        MainWindow window(login.user(), events);
         window.show();
         app.exec(); // runs until the main window is closed
 

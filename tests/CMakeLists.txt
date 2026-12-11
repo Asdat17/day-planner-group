@@ -16,3 +16,10 @@ target_link_libraries(test_auth_service PRIVATE
     Qt6::Test
 )
 add_test(NAME auth_service COMMAND test_auth_service)
+
+qt_add_executable(test_event test_event.cpp)
+target_link_libraries(test_event PRIVATE
+    dayplanner_core
+    Qt6::Test
+)
+add_test(NAME event COMMAND test_event)

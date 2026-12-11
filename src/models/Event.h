@@ -1,7 +1,8 @@
 // ------------------------------------------------------------
 // Event.h
-// A single calendar event owned by one user. An id of -1
-// means the event has not been saved to the database yet.
+// A single planner item owned by one user. It can be a
+// "Task" or an "Event". An id of -1 means the item has not
+// been saved to the database yet.
 // ------------------------------------------------------------
 #ifndef EVENT_H
 #define EVENT_H
@@ -12,6 +13,11 @@
 class Event
 {
 public:
+    // Priority values stored in the database.
+    static const int PriorityLow = 0;
+    static const int PriorityMedium = 1;
+    static const int PriorityHigh = 2;
+
     Event() = default;
     Event(int id, int userId, const QString &title, const QString &description,
           const QString &location, const QString &category,
@@ -45,6 +51,37 @@ public:
     QDateTime end() const { return m_end; }
     void setEnd(const QDateTime &end) { m_end = end; }
 
+    QString type() const { return m_type; }
+    void setType(const QString &type) { m_type = type; }
+
+    int priority() const { return m_priority; }
+    void setPriority(int priority) { m_priority = priority; }
+
+    bool isCompleted() const { return m_completed; }
+    void setCompleted(bool completed) { m_completed = completed; }
+
+    // FR-10: past its end time and not done yet.
+    bool isOverdue(const QDateTime &now) const
+    {
+        return !m_completed && m_end < now;
+    }
+
+    // FR-5: returns an empty string if the item can be saved,
+    // otherwise a message saying what is wrong.
+    QString validate() const
+    {
+        if (m_title.trimmed().isEmpty()) {
+            return "Please enter a title.";
+        }
+        if (!m_start.isValid() || !m_end.isValid()) {
+            return "Please enter a valid date and time.";
+        }
+        if (m_end <= m_start) {
+            return "End time must be after the start time.";
+        }
+        return "";
+    }
+
 private:
     int m_id = -1;
     int m_userId = -1;
@@ -54,6 +91,9 @@ private:
     QString m_category;
     QDateTime m_start;
     QDateTime m_end;
+    QString m_type = "Event";
+    int m_priority = PriorityMedium;
+    bool m_completed = false;
 };
 
 #endif // EVENT_H

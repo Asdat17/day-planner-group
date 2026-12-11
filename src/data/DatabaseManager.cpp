@@ -89,7 +89,10 @@ bool DatabaseManager::createTables()
         "  location    TEXT,"
         "  category    TEXT,"
         "  start_time  TEXT NOT NULL,"
-        "  end_time    TEXT NOT NULL"
+        "  end_time    TEXT NOT NULL,"
+        "  type        TEXT NOT NULL DEFAULT 'Event',"
+        "  priority    INTEGER NOT NULL DEFAULT 1,"
+        "  completed   INTEGER NOT NULL DEFAULT 0"
         ")";
 
     QString remindersTable =
