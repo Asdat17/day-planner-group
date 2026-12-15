@@ -118,7 +118,6 @@ csc - dayplanner/
                        ItemDialog, ItemEditor, DayListWidget, WeekViewWidget,
                        ReminderNotifier, ReportsWindow, SettingsDialog
   tests/               Unit tests (Qt Test)
-  docs/                Project documents
 ```
 
 ## Team
